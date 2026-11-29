@@ -1,0 +1,75 @@
+// Interface strings. Keys match the data-i18n attributes in index.html.
+export const STRINGS = {
+    en: {
+        settings: 'Settings',
+        close: 'Close',
+        promptMain: 'Start typing. Each letter falls.',
+        promptKeys: 'Space starts the next word on top of the last. Enter starts a new tower. Backspace takes the last letter back.',
+        promptPointer: 'Drag a letter to throw it. Click a word to scatter it.',
+        promptPointerTouch: 'Drag a letter to throw it. Tap a word to scatter it.',
+        openKeyboard: 'Tap to type',
+        recite: 'Recite Genesis 11',
+        stopRecite: 'Stop reciting',
+        keyboard: 'Keyboard',
+        hPhysics: 'Physics',
+        gravity: 'Gravity',
+        scatter: 'Scatter strength',
+        size: 'Size of new letters',
+        hLetters: 'Letters',
+        life: 'Letters fade after',
+        never: 'never',
+        clearLetters: 'Clear letters',
+        hPointer: 'Pointer',
+        toolThrow: 'Throw and scatter',
+        toolDraw: 'Draw ledges',
+        ledgeNote: 'Drag to draw a ledge. Tap a ledge to remove it. Ctrl+Z removes the last one.',
+        clearLedges: 'Clear ledges',
+        hSound: 'Sound',
+        sound: 'Sound',
+        volume: 'Volume',
+        hLanguage: 'Language'
+    },
+    zh: {
+        settings: '设置',
+        close: '关闭',
+        promptMain: '开始打字，每个字母都会落下。',
+        promptKeys: '空格：下一个词落在上一个词上面。回车：另起一座塔。退格：收回最后一个字母。',
+        promptPointer: '拖动字母可以把它扔出去，点击一个词会把它打散。',
+        promptPointerTouch: '拖动字母可以把它扔出去，轻点一个词会把它打散。',
+        openKeyboard: '轻点开始输入',
+        recite: '朗读创世记第 11 章',
+        stopRecite: '停止朗读',
+        keyboard: '键盘',
+        hPhysics: '物理',
+        gravity: '重力',
+        scatter: '打散力度',
+        size: '新字母的大小',
+        hLetters: '字母',
+        life: '字母消失时间',
+        never: '不消失',
+        clearLetters: '清除所有字母',
+        hPointer: '指针',
+        toolThrow: '扔出与打散',
+        toolDraw: '画平台',
+        ledgeNote: '拖动画出一条平台，轻点平台可删除，Ctrl+Z 删除最后一条。',
+        clearLedges: '清除所有平台',
+        hSound: '声音',
+        sound: '声音',
+        volume: '音量',
+        hLanguage: '语言'
+    }
+};
+
+// Genesis 11:1-9, King James Version (public domain), one verse per line.
+// Each line ends with Enter, so every verse starts a new tower.
+export const GENESIS_11 = [
+    'And the whole earth was of one language, and of one speech.',
+    'And it came to pass, as they journeyed from the east, that they found a plain in the land of Shinar; and they dwelt there.',
+    'And they said one to another, Go to, let us make brick, and burn them thoroughly.',
+    'And they said, Go to, let us build us a city and a tower, whose top may reach unto heaven.',
+    'And the LORD came down to see the city and the tower, which the children of men builded.',
+    'And the LORD said, Behold, the people is one, and they have all one language.',
+    'Go to, let us go down, and there confound their language, that they may not understand one another\'s speech.',
+    'So the LORD scattered them abroad from thence upon the face of all the earth.',
+    'Therefore is the name of it called Babel.'
+];
