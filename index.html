@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>Babel: letters that fall</title>
-    <meta name="description" content="Type, and every letter falls as a physical body. Words stack into a tower that leans, collides and topples.">
+    <meta name="description" content="Type, and every letter falls as a physical body. Build lines, fans, wells and portals for the letters; words stack into towers that lean, collide and topple.">
     <meta name="theme-color" content="#0c0b09">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230c0b09'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='24' text-anchor='middle' fill='%23e9e3d6'%3EB%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,6 +15,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 </head>
 <body>
+    <div id="reference" aria-hidden="true"></div>
     <canvas id="stage" aria-label="Stage. Typed letters fall here." role="img"></canvas>
 
     <!-- Receives text on every device; on touch screens focusing it opens the keyboard. -->
@@ -32,13 +33,95 @@
             <button id="btn-type" class="text-btn touch-only" data-i18n="openKeyboard">Tap to type</button>
             <button id="btn-recite" class="text-btn" data-i18n="recite">Recite Genesis 11</button>
         </p>
-        <p class="prompt-sub pointer-hint" data-i18n="promptPointer">Drag a letter to throw it. Click a word to scatter it.</p>
+        <p class="prompt-sub" data-i18n="promptPointer">Drag a letter to throw it. The bar at the bottom has tools to scatter words and to build ledges, fans, wells and portals.</p>
     </section>
 
     <div class="dock">
-        <button id="btn-recite-stop" class="text-btn" hidden data-i18n="stopRecite">Stop reciting</button>
+        <button id="btn-stream-stop" class="text-btn" hidden data-i18n="stopStream">Stop the stream</button>
         <button id="btn-keyboard" class="text-btn touch-only" data-i18n="keyboard">Keyboard</button>
     </div>
+
+    <!-- Tool options: shown above the toolbar for the build tools. -->
+    <section id="tool-options" aria-labelledby="opt-title" hidden>
+        <div class="opt-head">
+            <h2 id="opt-title">Line</h2>
+            <button id="opt-hide" class="text-btn" data-i18n="hide">Hide</button>
+        </div>
+
+        <div class="opt-group" data-for="line free">
+            <div class="seg wrap" role="radiogroup" aria-label="Kind" data-i18n-label="lineType">
+                <button role="radio" data-line="standard" data-i18n="typeStandard">Solid</button>
+                <button role="radio" data-line="kill" data-i18n="typeKill">Kill zone</button>
+                <button role="radio" data-line="bounce" data-i18n="typeBounce">Bounce pad</button>
+                <button role="radio" data-line="portal" data-i18n="typePortal">Portal</button>
+            </div>
+            <p class="note" id="line-desc"></p>
+            <div id="portal-opts">
+                <span class="sublabel" data-i18n="portalSide">Open face</span>
+                <div class="seg" role="radiogroup" aria-label="Open face" data-i18n-label="portalSide">
+                    <button role="radio" data-side="1" data-i18n="sideBelow">Below (or left)</button>
+                    <button role="radio" data-side="-1" data-i18n="sideAbove">Above (or right)</button>
+                </div>
+            </div>
+            <div id="solid-opts">
+                <label class="row" for="inp-thickness"><span data-i18n="thickness">Thickness</span><output id="out-thickness">6 px</output></label>
+                <input type="range" id="inp-thickness" min="2" max="40" step="1" value="6">
+                <div id="friction-opts">
+                    <label class="row" for="inp-friction"><span data-i18n="friction">Friction</span><output id="out-friction">0.10</output></label>
+                    <input type="range" id="inp-friction" min="0" max="1" step="0.05" value="0.1">
+                </div>
+                <div id="colour-opts">
+                    <span class="sublabel" data-i18n="colour">Colour</span>
+                    <div class="swatches" role="radiogroup" aria-label="Colour" data-i18n-label="colour"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="opt-group" data-for="fan">
+            <span class="sublabel" data-i18n="direction">Blows toward</span>
+            <div class="seg" role="radiogroup" aria-label="Blows toward" data-i18n-label="direction">
+                <button role="radio" data-dir="-1,0" data-i18n="dirLeft">Left</button>
+                <button role="radio" data-dir="0,-1" data-i18n="dirUp">Up</button>
+                <button role="radio" data-dir="1,0" data-i18n="dirRight">Right</button>
+                <button role="radio" data-dir="0,1" data-i18n="dirDown">Down</button>
+            </div>
+            <label class="row" for="inp-fan"><span data-i18n="strength">Strength</span><output id="out-fan"></output></label>
+            <input type="range" id="inp-fan" min="0" max="2" step="0.1" value="0.6">
+        </div>
+
+        <div class="opt-group" data-for="well">
+            <div class="seg" role="radiogroup" aria-label="Gravity well">
+                <button role="radio" data-well="1" data-i18n="wellPull">Pull</button>
+                <button role="radio" data-well="-1" data-i18n="wellPush">Push</button>
+            </div>
+            <label class="row" for="inp-well"><span data-i18n="strength">Strength</span><output id="out-well"></output></label>
+            <input type="range" id="inp-well" min="0" max="4" step="0.1" value="0.9">
+            <label class="row" for="inp-well-radius"><span data-i18n="radius">Radius</span><output id="out-well-radius">220 px</output></label>
+            <input type="range" id="inp-well-radius" min="60" max="400" step="10" value="220">
+        </div>
+
+        <div class="opt-group" data-for="erase">
+            <p class="note" data-i18n="descErase">Tap or click a construct to remove it. Ctrl+Z removes the most recent one.</p>
+        </div>
+
+        <div class="opt-actions">
+            <button id="btn-undo" class="text-btn" data-i18n="undo">Undo last</button>
+            <button id="btn-clear-constructs" class="text-btn" data-i18n="clearConstructs">Clear constructs</button>
+        </div>
+    </section>
+
+    <nav id="toolbar" aria-label="Pointer tools" data-i18n-label="tools">
+        <div class="tools" role="radiogroup" aria-label="Pointer tools" data-i18n-label="tools">
+            <button role="radio" data-tool="throw" aria-keyshortcuts="Alt+1" data-i18n="toolThrow" data-tip="tipThrow">Throw</button>
+            <button role="radio" data-tool="scatter" aria-keyshortcuts="Alt+2" data-i18n="toolScatter" data-tip="tipScatter">Scatter</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button role="radio" data-tool="line" aria-keyshortcuts="Alt+3" data-i18n="toolLine" data-tip="tipLine">Line</button>
+            <button role="radio" data-tool="free" aria-keyshortcuts="Alt+4" data-i18n="toolFree" data-tip="tipFree">Draw</button>
+            <button role="radio" data-tool="fan" aria-keyshortcuts="Alt+5" data-i18n="toolFan" data-tip="tipFan">Fan</button>
+            <button role="radio" data-tool="well" aria-keyshortcuts="Alt+6" data-i18n="toolWell" data-tip="tipWell">Well</button>
+            <button role="radio" data-tool="erase" aria-keyshortcuts="Alt+7" data-i18n="toolErase" data-tip="tipErase">Erase</button>
+        </div>
+    </nav>
 
     <aside id="panel" aria-label="Settings" hidden>
         <div class="panel-head">
@@ -47,30 +130,54 @@
         </div>
 
         <div class="group">
+            <h3 data-i18n="hType">Type</h3>
+            <label class="row" for="inp-size"><span data-i18n="size">Size of new letters</span><output id="out-size">32 px</output></label>
+            <input type="range" id="inp-size" min="16" max="64" step="2" value="32">
+            <label class="row" for="inp-life"><span data-i18n="life">Letters fade after</span><output id="out-life">never</output></label>
+            <input type="range" id="inp-life" min="0" max="120" step="10" value="0">
+            <label class="row check" for="inp-stream"><span data-i18n="streamOn">Stream text automatically</span><input type="checkbox" id="inp-stream"></label>
+            <label class="row" for="inp-source"><span data-i18n="source">Text to stream</span></label>
+            <textarea id="inp-source" rows="4"></textarea>
+            <label class="row" for="inp-speed"><span data-i18n="speed">Stream speed</span><output id="out-speed">12</output></label>
+            <input type="range" id="inp-speed" min="2" max="40" step="1" value="12">
+            <label class="row check" for="inp-loop"><span data-i18n="loop">Start again when it ends</span><input type="checkbox" id="inp-loop" checked></label>
+            <button id="btn-stream-start" class="line-btn" data-i18n="streamStart">Stream this text</button>
+            <button id="btn-clear" class="line-btn" data-i18n="clearLetters">Clear letters</button>
+            <button id="btn-sweep" class="line-btn" data-i18n="sweep">Sweep scattered letters</button>
+        </div>
+
+        <div class="group">
+            <h3 data-i18n="hBuild">Build</h3>
+            <label class="row check" for="inp-show"><span data-i18n="showConstructs">Show constructs</span><input type="checkbox" id="inp-show" checked></label>
+            <button id="btn-save" class="line-btn" data-i18n="saveLayout">Save layout to a file</button>
+            <button id="btn-load" class="line-btn" data-i18n="loadLayout">Load layout from a file</button>
+            <input type="file" id="inp-layout" accept=".json,application/json" hidden>
+            <p class="note" id="load-status" role="status"></p>
+            <button id="btn-clear-constructs-2" class="line-btn" data-i18n="clearConstructs">Clear constructs</button>
+            <p class="note" data-i18n="buildNote">Constructs are kept in this browser between visits. Tool shortcuts: Alt+1 to Alt+7. Undo: Ctrl+Z.</p>
+        </div>
+
+        <div class="group">
             <h3 data-i18n="hPhysics">Physics</h3>
             <label class="row" for="inp-gravity"><span data-i18n="gravity">Gravity</span><output id="out-gravity">1.0×</output></label>
             <input type="range" id="inp-gravity" min="0" max="2" step="0.1" value="1">
             <label class="row" for="inp-scatter"><span data-i18n="scatter">Scatter strength</span><output id="out-scatter">1.0×</output></label>
             <input type="range" id="inp-scatter" min="0.2" max="3" step="0.1" value="1">
-            <label class="row" for="inp-size"><span data-i18n="size">Size of new letters</span><output id="out-size">32 px</output></label>
-            <input type="range" id="inp-size" min="16" max="64" step="2" value="32">
         </div>
 
         <div class="group">
-            <h3 data-i18n="hLetters">Letters</h3>
-            <label class="row" for="inp-life"><span data-i18n="life">Letters fade after</span><output id="out-life">never</output></label>
-            <input type="range" id="inp-life" min="0" max="120" step="10" value="0">
-            <button id="btn-clear" class="line-btn" data-i18n="clearLetters">Clear letters</button>
-        </div>
-
-        <div class="group">
-            <h3 data-i18n="hPointer">Pointer</h3>
-            <div class="seg" role="radiogroup" aria-label="Pointer">
-                <button role="radio" aria-checked="true" data-tool="throw" data-i18n="toolThrow">Throw and scatter</button>
-                <button role="radio" aria-checked="false" data-tool="draw" data-i18n="toolDraw">Draw ledges</button>
+            <h3 data-i18n="hLook">Look</h3>
+            <span class="sublabel" data-i18n="reference">Reference image</span>
+            <div class="pair">
+                <button id="btn-image" class="line-btn" data-i18n="chooseImage">Choose an image</button>
+                <button id="btn-image-clear" class="line-btn" data-i18n="removeImage">Remove image</button>
             </div>
-            <p class="note" data-i18n="ledgeNote">Drag to draw a ledge. Tap a ledge to remove it. Ctrl+Z removes the last one.</p>
-            <button id="btn-clear-ledges" class="line-btn" data-i18n="clearLedges">Clear ledges</button>
+            <input type="file" id="inp-image" accept="image/*" hidden>
+            <span class="sublabel" data-i18n="language">Language</span>
+            <div class="seg" role="radiogroup" aria-label="Language">
+                <button role="radio" aria-checked="true" data-lang="en">English</button>
+                <button role="radio" aria-checked="false" data-lang="zh">中文</button>
+            </div>
         </div>
 
         <div class="group">
@@ -78,14 +185,14 @@
             <label class="row check" for="inp-sound"><span data-i18n="sound">Sound</span><input type="checkbox" id="inp-sound" checked></label>
             <label class="row" for="inp-volume"><span data-i18n="volume">Volume</span><output id="out-volume">40%</output></label>
             <input type="range" id="inp-volume" min="0" max="1" step="0.05" value="0.4">
-        </div>
-
-        <div class="group">
-            <h3 data-i18n="hLanguage">Language</h3>
-            <div class="seg" role="radiogroup" aria-label="Language">
-                <button role="radio" aria-checked="true" data-lang="en">English</button>
-                <button role="radio" aria-checked="false" data-lang="zh">中文</button>
-            </div>
+            <label class="row" for="inp-vol-key"><span data-i18n="volKey">Typing</span><output id="out-vol-key">100%</output></label>
+            <input type="range" id="inp-vol-key" min="0" max="2" step="0.1" value="1">
+            <label class="row" for="inp-vol-thud"><span data-i18n="volThud">Landing</span><output id="out-vol-thud">100%</output></label>
+            <input type="range" id="inp-vol-thud" min="0" max="2" step="0.1" value="1">
+            <label class="row" for="inp-vol-burst"><span data-i18n="volBurst">Scatter and kill</span><output id="out-vol-burst">100%</output></label>
+            <input type="range" id="inp-vol-burst" min="0" max="2" step="0.1" value="1">
+            <label class="row" for="inp-vol-bounce"><span data-i18n="volBounce">Bounce</span><output id="out-vol-bounce">100%</output></label>
+            <input type="range" id="inp-vol-bounce" min="0" max="2" step="0.1" value="1">
         </div>
     </aside>
 
