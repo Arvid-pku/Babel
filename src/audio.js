@@ -1,4 +1,5 @@
-// Small Web Audio synth: a key click, a thud when letters land, a burst when a word scatters.
+// Small Web Audio synth: a key click, a thud when letters land, a burst when a word scatters
+// or a letter hits a kill zone, and a rising ping for bounce pads.
 // The context is created lazily on the first user gesture, as browsers require.
 export class Sound {
     constructor() {
@@ -8,6 +9,8 @@ export class Sound {
         this.volume = 0.4;
         this.lastThud = 0;
         this.noise = null;
+        // Per-sound volume multipliers, 0..2.
+        this.mix = { key: 1, thud: 1, burst: 1, bounce: 1 };
     }
 
     // Call from a user gesture (keydown, pointerdown).
@@ -68,7 +71,7 @@ export class Sound {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(1400, t);
         osc.frequency.exponentialRampToValueAtTime(700, t + 0.04);
-        g.gain.setValueAtTime(0.05, t);
+        g.gain.setValueAtTime(0.05 * this.mix.key, t);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
         this.chain([osc, g, this.pan(panX)]);
         osc.start(t);
@@ -88,14 +91,14 @@ export class Sound {
         lp.type = 'lowpass';
         lp.frequency.value = 180 + 500 * strength;
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.25 * strength, t);
+        g.gain.setValueAtTime(0.25 * strength * this.mix.thud, t);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
         this.chain([src, lp, g, this.pan(panX)]);
         src.start(t);
         src.stop(t + 0.13);
     }
 
-    burst(panX = 0) {
+    burst(panX = 0, level = 1) {
         if (!this.ready()) return;
         const t = this.ctx.currentTime;
         const src = this.ctx.createBufferSource();
@@ -105,10 +108,28 @@ export class Sound {
         bp.frequency.setValueAtTime(900, t);
         bp.frequency.exponentialRampToValueAtTime(200, t + 0.35);
         const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.35, t);
+        g.gain.setValueAtTime(0.35 * level * this.mix.burst, t);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
         this.chain([src, bp, g, this.pan(panX)]);
         src.start(t);
         src.stop(t + 0.42);
+    }
+
+    bounce(panX = 0) {
+        if (!this.ready()) return;
+        const now = performance.now();
+        if (now - (this.lastBounce || 0) < 60) return;
+        this.lastBounce = now;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(360, t);
+        osc.frequency.exponentialRampToValueAtTime(760, t + 0.16);
+        g.gain.setValueAtTime(0.06 * this.mix.bounce, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        this.chain([osc, g, this.pan(panX)]);
+        osc.start(t);
+        osc.stop(t + 0.21);
     }
 }
